@@ -1,0 +1,294 @@
+/* АвтоПрофи Toolkit Styles */
+.ap-calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ap-calc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ap-calc-checklist {
+  display: flex;
+  flex-direction: column;
+}
+
+.ap-calc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid #edf0f3;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.ap-calc-item:last-child {
+  border-bottom: 0;
+}
+
+.ap-calc-item:hover {
+  background: #fafcff;
+}
+
+.ap-calc-item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+
+.ap-calc-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ap-calc-item-info b {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.ap-calc-item-info span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ap-calc-price {
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ap-calc-summary-col {
+  position: sticky;
+  top: 84px;
+}
+
+.ap-calc-summary-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ap-calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #4d5967;
+}
+
+.ap-calc-row.discount b {
+  color: var(--green);
+}
+
+.ap-calc-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.ap-calc-total span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ap-calc-total strong {
+  font-size: 22px;
+  color: var(--blue);
+  letter-spacing: -0.4px;
+}
+
+.ap-calc-submit {
+  width: 100%;
+  min-height: 40px;
+}
+
+.ap-calc-result-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.ap-calc-form .form-grid select.form-input {
+  height: 39px;
+}
+
+/* Tracker */
+.ap-tracker-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ap-tracker-search-card {
+  padding: 18px 20px;
+}
+
+.ap-tracker-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ap-tracker-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ap-tracker-hints {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ap-tracker-sample {
+  min-height: 24px;
+  font-size: 11px;
+  padding: 0 6px;
+}
+
+.ap-tracker-body {
+  padding: 20px;
+}
+
+.ap-tracker-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ap-tracker-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fafbfc;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ap-step-dot {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e4e8ee;
+  color: #4d5967;
+}
+
+.ap-tracker-step.done {
+  border-color: #a7f3d0;
+  background: var(--green-soft);
+  color: #065f46;
+}
+
+.ap-tracker-step.done .ap-step-dot {
+  background: var(--green);
+  color: #fff;
+}
+
+.ap-tracker-step.current {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-weight: 600;
+}
+
+.ap-tracker-step.current .ap-step-dot {
+  background: var(--blue);
+  color: #fff;
+}
+
+.ap-tracker-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #4d5967;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ap-loyalty-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.ap-loyalty-tier {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-loyalty-tier b {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ap-loyalty-tier p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ap-print-btn {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .ap-calc-grid {
+    grid-template-columns: 1fr;
+  }
+  .ap-calc-summary-col {
+    position: static;
+  }
+  .ap-tracker-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ap-loyalty-tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ap-tracker-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ap-tracker-steps {
+    grid-template-columns: 1fr;
+  }
+}

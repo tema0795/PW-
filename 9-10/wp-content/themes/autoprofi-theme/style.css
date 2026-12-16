@@ -1,0 +1,31 @@
+/*
+Theme Name: АвтоПрофи Theme
+Description: Тема WordPress для информационной системы управления автосервисом «АвтоПрофи».
+Version: 1.0.0
+Author: АвтоПрофи
+Text Domain: autoprofi-theme
+*/
+
+.sidebar-admin-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: #aeb8c5;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  text-decoration: none;
+  transition: 0.15s ease;
+}
+
+.sidebar-admin-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.modal-overlay[hidden] {
+  display: none !important;
+}

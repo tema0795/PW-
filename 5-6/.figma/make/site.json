@@ -1,0 +1,10 @@
+{
+  "description": "Streamline auto service management with an intuitive web application that organizes client appointments, vehicle histories, orders, and payments for efficient operations.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

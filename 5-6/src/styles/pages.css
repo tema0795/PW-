@@ -1,0 +1,174 @@
+/* Vehicles Page */
+.vehicle-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.car-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #607084;
+  background: #f0f3f7;
+}
+
+/* Orders Page */
+.order-number {
+  color: var(--blue);
+}
+
+.mini-tabs {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+.mini-tabs button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mini-tabs button.active {
+  color: var(--blue);
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.mini-tabs span {
+  margin-left: 4px;
+  color: #9aa4b0;
+}
+
+/* Reports Page & Charts */
+.chart-card {
+  margin-top: 18px;
+}
+
+.chart {
+  position: relative;
+  height: 300px;
+  display: flex;
+  padding: 25px 24px 18px 62px;
+}
+
+.chart-grid {
+  position: absolute;
+  inset: 25px 24px 42px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #9ba4ae;
+  font-size: 9px;
+}
+
+.chart-grid span::after {
+  content: "";
+  position: absolute;
+  left: 43px;
+  right: 0;
+  margin-top: 5px;
+  border-top: 1px dashed #e9edf1;
+}
+
+.bars {
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+}
+
+.bar-column {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.bar {
+  width: min(30px, 70%);
+  min-height: 8px;
+  border-radius: 5px 5px 2px 2px;
+  background: #b8cdf8;
+  transition: 0.2s;
+}
+
+.bar-column:last-child .bar {
+  background: var(--blue);
+}
+
+.bar:hover {
+  background: var(--blue);
+}
+
+/* Settings Page */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 22px;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #626e7c;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.form-grid label.wide {
+  grid-column: 1 / -1;
+}
+
+.form-grid input {
+  height: 39px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.form-grid input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.schedule {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  padding: 22px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.schedule b {
+  color: var(--text);
+  font-weight: 600;
+}

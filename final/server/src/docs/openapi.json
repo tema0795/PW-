@@ -1,0 +1,914 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "АвтоПрофи API",
+    "description": "OpenAPI 3.0 спецификация серверной части информационно-управляющей системы автосервиса «АвтоПрофи». Реализовано на Express.js + MongoDB.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AutoProfi Dev Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Локальный сервер разработки"
+    }
+  ],
+  "tags": [
+    { "name": "System", "description": "Служебные эндпоинты проверки статуса" },
+    { "name": "Dashboard", "description": "Сводная аналитика и отчёты" },
+    { "name": "Appointments", "description": "Управление расписанием и записями клиентов" },
+    { "name": "Orders", "description": "Заказ-наряды и управление статусами ремонта" },
+    { "name": "Clients", "description": "База клиентов автосервиса" },
+    { "name": "Vehicles", "description": "Реестр обслуживаемых автомобилей" },
+    { "name": "Services", "description": "Каталог работ и услуг" },
+    { "name": "Parts", "description": "Складской учёт запчастей" },
+    { "name": "Payments", "description": "Кассовый учёт и финансы" },
+    { "name": "Settings", "description": "Настройки компании и рабочего графика" }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Проверка работоспособности сервиса (Healthcheck)",
+        "responses": {
+          "200": {
+            "description": "Сервис работает стабильно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "service": { "type": "string", "example": "AutoProfi Backend API" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/stats": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Получить сводную статистику для главного дашборда",
+        "responses": {
+          "200": {
+            "description": "Статистика дашборда",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DashboardData" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/reports": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Получить аналитические данные для раздела отчётов",
+        "responses": {
+          "200": {
+            "description": "Аналитика выручки и ключевых показателей",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReportsData" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments": {
+      "get": {
+        "tags": ["Appointments"],
+        "summary": "Получить список записей на обслуживание",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Поиск по клиенту, авто или мастеру" },
+          { "name": "date", "in": "query", "schema": { "type": "string" }, "description": "Фильтр по дате (YYYY-MM-DD)" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список записей",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Appointment" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Appointments"],
+        "summary": "Создать новую запись на обслуживание",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AppointmentInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Запись успешно создана",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Appointment" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/appointments/{id}": {
+      "get": {
+        "tags": ["Appointments"],
+        "summary": "Получить запись по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Appointment" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Appointments"],
+        "summary": "Обновить запись по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AppointmentInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Appointment" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Appointments"],
+        "summary": "Удалить запись",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Получить список заказов-нарядов с табами",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string" }, "description": "Фильтр по статусу (Все, Новые, В работе, Ожидают, Готовы, Архив)" },
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Поиск по номеру заказа, клиенту или авто" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список заказов и количество по вкладкам",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orders": { "type": "array", "items": { "$ref": "#/components/schemas/Order" } },
+                    "tabs": { "type": "array", "items": { "$ref": "#/components/schemas/TabItem" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Создать заказ-наряд",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OrderInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Получить заказ по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Orders"],
+        "summary": "Обновить заказ по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Orders"],
+        "summary": "Удалить заказ",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/clients": {
+      "get": {
+        "tags": ["Clients"],
+        "summary": "Получить список клиентов с пагинацией и поиском",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Поиск по имени, телефону или авто" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Клиенты и данные пагинации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "clients": { "type": "array", "items": { "$ref": "#/components/schemas/Client" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "pages": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Clients"],
+        "summary": "Добавить клиента",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClientInput" } } }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/clients/{id}": {
+      "get": {
+        "tags": ["Clients"],
+        "summary": "Получить клиента по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Clients"],
+        "summary": "Обновить данные клиента",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClientInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Clients"],
+        "summary": "Удалить клиента",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/vehicles": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Получить реестр автомобилей",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Поиск по модели, госномеру или владельцу" },
+          { "name": "status", "in": "query", "schema": { "type": "string" }, "description": "Статус (В сервисе, Ожидает, Готов)" }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Vehicle" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Vehicles"],
+        "summary": "Добавить автомобиль в реестр",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VehicleInput" } } }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Vehicle" } } } },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/vehicles/{id}": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Получить автомобиль по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Vehicle" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Vehicles"],
+        "summary": "Обновить данные автомобиля",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VehicleInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Vehicle" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Vehicles"],
+        "summary": "Удалить автомобиль",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/services": {
+      "get": {
+        "tags": ["Services"],
+        "summary": "Получить каталог услуг",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Service" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Services"],
+        "summary": "Создать новую услугу",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ServiceInput" } } }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Service" } } } },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/services/{id}": {
+      "get": {
+        "tags": ["Services"],
+        "summary": "Получить услугу по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Service" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Services"],
+        "summary": "Обновить услугу",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ServiceInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Service" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Services"],
+        "summary": "Удалить услугу",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/parts": {
+      "get": {
+        "tags": ["Parts"],
+        "summary": "Получить складской список запчастей",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "parts": { "type": "array", "items": { "$ref": "#/components/schemas/Part" } },
+                    "totalCount": { "type": "integer" },
+                    "lowStockCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Parts"],
+        "summary": "Добавить запчасть на склад",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PartInput" } } }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Part" } } } },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/parts/{id}": {
+      "get": {
+        "tags": ["Parts"],
+        "summary": "Получить запчасть по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Part" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Parts"],
+        "summary": "Обновить данные запчасти",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PartInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Part" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Parts"],
+        "summary": "Удалить запчасть",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/payments": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Получить реестр оплат и финансовую статистику",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payments": { "type": "array", "items": { "$ref": "#/components/schemas/Payment" } },
+                    "stats": {
+                      "type": "object",
+                      "properties": {
+                        "servicesCost": { "type": "number" },
+                        "partsCost": { "type": "number" },
+                        "totalSum": { "type": "number" },
+                        "paidSum": { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Принять или зафиксировать оплату",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentInput" } } }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } },
+          "400": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/payments/{id}": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Получить запись об оплате по ID",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Payments"],
+        "summary": "Обновить статус оплаты",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Payment" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Payments"],
+        "summary": "Удалить запись об оплате",
+        "parameters": [{ "$ref": "#/components/parameters/MongoId" }],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessMessage" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": ["Settings"],
+        "summary": "Получить текущие настройки сервиса",
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Settings" } } } }
+        }
+      },
+      "put": {
+        "tags": ["Settings"],
+        "summary": "Обновить настройки автосервиса",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SettingsInput" } } }
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Settings" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "MongoId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "MongoDB ObjectID документа",
+        "schema": { "type": "string", "example": "654321abcdef0123456789ab" }
+      }
+    },
+    "responses": {
+      "NotFound": {
+        "description": "Запрашиваемый ресурс не найден",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string", "example": "Запись не найдена" } }
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Ошибка валидации входных данных",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string", "example": "Ошибка валидации данных" },
+                "details": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "SuccessMessage": {
+        "type": "object",
+        "properties": { "message": { "type": "string", "example": "Успешно удалено" } }
+      },
+      "TabItem": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string", "example": "В работе" },
+          "count": { "type": "integer", "example": 12 }
+        }
+      },
+      "DashboardData": {
+        "type": "object",
+        "properties": {
+          "user": { "type": "string", "example": "Александр" },
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string", "example": "Записи на сегодня" },
+                "value": { "type": "string", "example": "12" },
+                "note": { "type": "string", "example": "+3 к вчера" },
+                "icon": { "type": "string", "example": "calendar" }
+              }
+            }
+          },
+          "appointments": { "type": "array", "items": { "$ref": "#/components/schemas/Appointment" } },
+          "attentionItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "type": { "type": "string", "example": "orange" },
+                "icon": { "type": "string", "example": "clock" },
+                "title": { "type": "string", "example": "Ожидает согласования" },
+                "subtitle": { "type": "string", "example": "Заказ ЗН-2480 · Kia Rio" },
+                "time": { "type": "string", "example": "уже 1 ч 20 мин" }
+              }
+            }
+          }
+        }
+      },
+      "ReportsData": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "revenueMonth": { "type": "string", "example": "1,1 млн ₽" },
+              "revenueGrowth": { "type": "string", "example": "↑ 14,8% к маю" },
+              "averageBill": { "type": "string", "example": "24 680 ₽" },
+              "averageBillGrowth": { "type": "string", "example": "↑ 3,2% к маю" },
+              "occupancyRate": { "type": "string", "example": "82%" },
+              "occupancyTarget": { "type": "string", "example": "Цель — 85%" }
+            }
+          },
+          "monthlyRevenueBars": { "type": "array", "items": { "type": "number" } },
+          "monthLabels": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "Appointment": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "time": { "type": "string", "example": "09:00" },
+          "date": { "type": "string", "example": "2024-06-18" },
+          "client": { "type": "string", "example": "Алексей Морозов" },
+          "car": { "type": "string", "example": "BMW X3 · А777МР" },
+          "service": { "type": "string", "example": "Плановое ТО" },
+          "master": { "type": "string", "example": "М. Соколов" },
+          "status": { "type": "string", "example": "В работе" },
+          "statusType": { "type": "string", "enum": ["blue", "orange", "gray", "green", "red"], "example": "blue" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "AppointmentInput": {
+        "type": "object",
+        "required": ["time", "client", "car", "service", "master"],
+        "properties": {
+          "time": { "type": "string", "example": "10:30" },
+          "date": { "type": "string", "example": "2024-06-18" },
+          "client": { "type": "string", "example": "Елена Волкова" },
+          "car": { "type": "string", "example": "Kia Rio · К812РА" },
+          "service": { "type": "string", "example": "Диагностика" },
+          "master": { "type": "string", "example": "А. Климов" },
+          "status": { "type": "string", "example": "Ожидает" },
+          "statusType": { "type": "string", "enum": ["blue", "orange", "gray", "green", "red"], "example": "orange" }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "orderNumber": { "type": "string", "example": "ЗН-2481" },
+          "client": { "type": "string", "example": "Алексей Морозов" },
+          "car": { "type": "string", "example": "BMW X3 · А777МР" },
+          "service": { "type": "string", "example": "Плановое ТО" },
+          "amount": { "type": "number", "example": 28400 },
+          "status": { "type": "string", "example": "В работе" },
+          "statusType": { "type": "string", "example": "blue" },
+          "servicesCost": { "type": "number", "example": 12900 },
+          "partsCost": { "type": "number", "example": 15500 },
+          "paymentStatus": { "type": "string", "example": "При выдаче" },
+          "notes": { "type": "string" }
+        }
+      },
+      "OrderInput": {
+        "type": "object",
+        "required": ["client", "car", "service", "amount"],
+        "properties": {
+          "orderNumber": { "type": "string", "example": "ЗН-2482" },
+          "client": { "type": "string", "example": "Алексей Морозов" },
+          "car": { "type": "string", "example": "BMW X3 · А777МР" },
+          "service": { "type": "string", "example": "Плановое ТО" },
+          "amount": { "type": "number", "example": 28400 },
+          "status": { "type": "string", "example": "В работе" },
+          "statusType": { "type": "string", "example": "blue" },
+          "servicesCost": { "type": "number", "example": 12900 },
+          "partsCost": { "type": "number", "example": 15500 },
+          "paymentStatus": { "type": "string", "example": "При выдаче" }
+        }
+      },
+      "Client": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "initials": { "type": "string", "example": "АМ" },
+          "name": { "type": "string", "example": "Алексей Морозов" },
+          "subtitle": { "type": "string", "example": "Клиент с 2021 года" },
+          "phone": { "type": "string", "example": "+7 999 123-45-67" },
+          "car": { "type": "string", "example": "BMW X3 · А777МР" },
+          "visitsCount": { "type": "integer", "example": 8 },
+          "lastVisit": { "type": "string", "example": "18 июня 2024" }
+        }
+      },
+      "ClientInput": {
+        "type": "object",
+        "required": ["name", "phone"],
+        "properties": {
+          "name": { "type": "string", "example": "Иван Васильев" },
+          "phone": { "type": "string", "example": "+7 999 555-44-33" },
+          "car": { "type": "string", "example": "Audi A6 · Т091ХА" },
+          "subtitle": { "type": "string", "example": "Новый клиент" }
+        }
+      },
+      "Vehicle": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "model": { "type": "string", "example": "BMW X3 xDrive20d" },
+          "details": { "type": "string", "example": "2020 · Дизель · 84 200 км" },
+          "plate": { "type": "string", "example": "А777МР 77" },
+          "owner": { "type": "string", "example": "Алексей Морозов" },
+          "lastVisit": { "type": "string", "example": "18.06.2024" },
+          "repairsCount": { "type": "integer", "example": 8 },
+          "status": { "type": "string", "example": "В сервисе" },
+          "statusType": { "type": "string", "example": "blue" }
+        }
+      },
+      "VehicleInput": {
+        "type": "object",
+        "required": ["model", "plate", "owner"],
+        "properties": {
+          "model": { "type": "string", "example": "Kia Rio" },
+          "details": { "type": "string", "example": "2019 · Бензин · 112 480 км" },
+          "plate": { "type": "string", "example": "К812РА 799" },
+          "owner": { "type": "string", "example": "Елена Волкова" },
+          "status": { "type": "string", "example": "В сервисе" },
+          "statusType": { "type": "string", "example": "blue" }
+        }
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "name": { "type": "string", "example": "Замена моторного масла" },
+          "category": { "type": "string", "example": "ТО" },
+          "normHours": { "type": "number", "example": 0.7 },
+          "price": { "type": "number", "example": 2500 },
+          "status": { "type": "string", "example": "Активна" },
+          "statusType": { "type": "string", "example": "green" }
+        }
+      },
+      "ServiceInput": {
+        "type": "object",
+        "required": ["name", "category", "price"],
+        "properties": {
+          "name": { "type": "string", "example": "Диагностика ходовой" },
+          "category": { "type": "string", "example": "Диагностика" },
+          "normHours": { "type": "number", "example": 1.0 },
+          "price": { "type": "number", "example": 3500 },
+          "status": { "type": "string", "example": "Активна" },
+          "statusType": { "type": "string", "example": "green" }
+        }
+      },
+      "Part": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "article": { "type": "string", "example": "OF-2018" },
+          "name": { "type": "string", "example": "Фильтр масляный" },
+          "brand": { "type": "string", "example": "MANN" },
+          "quantity": { "type": "integer", "example": 24 },
+          "unit": { "type": "string", "example": "шт." },
+          "price": { "type": "number", "example": 1250 },
+          "status": { "type": "string", "example": "В наличии" },
+          "statusType": { "type": "string", "example": "green" }
+        }
+      },
+      "PartInput": {
+        "type": "object",
+        "required": ["article", "name", "brand", "price"],
+        "properties": {
+          "article": { "type": "string", "example": "BP-4471" },
+          "name": { "type": "string", "example": "Колодки тормозные передние" },
+          "brand": { "type": "string", "example": "Brembo" },
+          "quantity": { "type": "integer", "example": 3 },
+          "unit": { "type": "string", "example": "компл." },
+          "price": { "type": "number", "example": 8900 }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "orderNumber": { "type": "string", "example": "ЗН-2478" },
+          "client": { "type": "string", "example": "Ирина Соколова" },
+          "servicesCost": { "type": "number", "example": 4400 },
+          "partsCost": { "type": "number", "example": 5400 },
+          "total": { "type": "number", "example": 9800 },
+          "status": { "type": "string", "example": "Оплачено" },
+          "statusType": { "type": "string", "example": "green" },
+          "paymentDate": { "type": "string", "format": "date-time" }
+        }
+      },
+      "PaymentInput": {
+        "type": "object",
+        "required": ["orderNumber", "client"],
+        "properties": {
+          "orderNumber": { "type": "string", "example": "ЗН-2478" },
+          "client": { "type": "string", "example": "Ирина Соколова" },
+          "servicesCost": { "type": "number", "example": 4400 },
+          "partsCost": { "type": "number", "example": 5400 },
+          "total": { "type": "number", "example": 9800 },
+          "status": { "type": "string", "example": "Оплачено" },
+          "statusType": { "type": "string", "example": "green" }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "companyName": { "type": "string", "example": "АвтоПрофи Сервис" },
+          "phone": { "type": "string", "example": "+7 (495) 120-45-60" },
+          "address": { "type": "string", "example": "Москва, ул. Автозаводская, 18" },
+          "scheduleWeekday": { "type": "string", "example": "08:00 — 20:00" },
+          "scheduleWeekend": { "type": "string", "example": "09:00 — 18:00" }
+        }
+      },
+      "SettingsInput": {
+        "type": "object",
+        "properties": {
+          "companyName": { "type": "string", "example": "АвтоПрофи Сервис" },
+          "phone": { "type": "string", "example": "+7 (495) 120-45-60" },
+          "address": { "type": "string", "example": "Москва, ул. Автозаводская, 18" },
+          "scheduleWeekday": { "type": "string", "example": "08:00 — 20:00" },
+          "scheduleWeekend": { "type": "string", "example": "09:00 — 18:00" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: autoprofi_wp_db
+    restart: always
+    environment:
+      MARIADB_DATABASE: autoprofi_wp
+      MARIADB_USER: autoprofi
+      MARIADB_PASSWORD: autoprofi_wp_password
+      MARIADB_ROOT_PASSWORD: autoprofi_root_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - autoprofi_wp_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "127.0.0.1", "-u", "autoprofi", "-pautoprofi_wp_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - autoprofi_cms_net
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    container_name: autoprofi_wp
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: autoprofi_wp
+      WORDPRESS_DB_USER: autoprofi
+      WORDPRESS_DB_PASSWORD: autoprofi_wp_password
+      WORDPRESS_TABLE_PREFIX: ap_
+    volumes:
+      - autoprofi_wp_data:/var/www/html
+      - ./wp-content/plugins/autoprofi-cms:/var/www/html/wp-content/plugins/autoprofi-cms
+      - ./wp-content/plugins/autoprofi-toolkit:/var/www/html/wp-content/plugins/autoprofi-toolkit
+      - ./wp-content/themes/autoprofi-theme:/var/www/html/wp-content/themes/autoprofi-theme
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/wp-login.php >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - autoprofi_cms_net
+
+  wp-init:
+    image: wordpress:cli
+    container_name: autoprofi_wp_init
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: autoprofi_wp
+      WORDPRESS_DB_USER: autoprofi
+      WORDPRESS_DB_PASSWORD: autoprofi_wp_password
+      WORDPRESS_TABLE_PREFIX: ap_
+    volumes:
+      - autoprofi_wp_data:/var/www/html
+      - ./wp-content/plugins/autoprofi-cms:/var/www/html/wp-content/plugins/autoprofi-cms
+      - ./wp-content/plugins/autoprofi-toolkit:/var/www/html/wp-content/plugins/autoprofi-toolkit
+      - ./wp-content/themes/autoprofi-theme:/var/www/html/wp-content/themes/autoprofi-theme
+      - ./init:/init:ro
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    networks:
+      - autoprofi_cms_net
+
+volumes:
+  autoprofi_wp_db_data:
+  autoprofi_wp_data:
+
+networks:
+  autoprofi_cms_net:
+    driver: bridge

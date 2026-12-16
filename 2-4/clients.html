@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="АвтоПрофи — клиенты, управление автосервисом">
+<title>Клиенты — АвтоПрофи</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Открыть меню">
+<aside class="sidebar">
+<div class="brand">
+<span class="brand-mark">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m5 17-2-1v-5l2-1 2-4h10l2 4 2 1v5l-2 1">
+</path>
+<path d="M5 17h14M7 17v2M17 17v2M6 12h.01M18 12h.01M7 10h10">
+</path>
+</svg>
+</span>
+<div>
+<b>АВТОПРОФИ</b>
+<span>управление сервисом</span>
+</div>
+</div>
+<nav>
+<a href="index.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m3 10 9-7 9 7">
+</path>
+<path d="M5 9v11h14V9">
+</path>
+<path d="M9 20v-6h6v6">
+</path>
+</svg>
+<span>Главная</span>
+</a>
+<a href="appointments.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="5" width="18" height="16" rx="2">
+</rect>
+<path d="M16 3v4M8 3v4M3 10h18">
+</path>
+</svg>
+<span>Запись клиентов</span>
+</a>
+<a href="clients.html" aria-current="page" class="nav-item active">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75">
+</path>
+</svg>
+<span>Клиенты</span>
+</a>
+<a href="vehicles.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m5 17-2-1v-5l2-1 2-4h10l2 4 2 1v5l-2 1">
+</path>
+<path d="M5 17h14M7 17v2M17 17v2M6 12h.01M18 12h.01M7 10h10">
+</path>
+</svg>
+<span>Автомобили</span>
+</a>
+<a href="orders.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 3h12v18H6z">
+</path>
+<path d="M9 7h6M9 11h6M9 15h4">
+</path>
+</svg>
+<span>Заказы</span>
+<em>18</em>
+</a>
+<a href="services.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M14.7 6.3a4 4 0 0 0-5-5l2.1 2.1-8.4 8.4a2 2 0 1 0 2.8 2.8l8.4-8.4Z">
+</path>
+<path d="m13 12 8 8M17 16l-2 2">
+</path>
+</svg>
+<span>Работы</span>
+</a>
+<a href="parts.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 2 8.66 5v10L12 22l-8.66-5V7Z">
+</path>
+<path d="m3.3 7 8.7 5 8.7-5M12 22V12">
+</path>
+</svg>
+<span>Запчасти</span>
+</a>
+<a href="payments.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="2" y="5" width="20" height="14" rx="2">
+</rect>
+<path d="M2 10h20M6 15h2">
+</path>
+</svg>
+<span>Оплата</span>
+</a>
+<a href="reports.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 19V9M10 19V5M16 19v-7M22 19V2">
+</path>
+<path d="M2 19h22">
+</path>
+</svg>
+<span>Отчёты</span>
+</a>
+<a href="settings.html" class="nav-item">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="3">
+</circle>
+<path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.15.36.36.7.6 1 .29.32.68.5 1.1.5h.1v4h-.1c-.42 0-.81.18-1.1.5-.24.3-.45.64-.6 1Z">
+</path>
+</svg>
+<span>Настройки</span>
+</a>
+</nav>
+<div class="sidebar-footer">
+<div class="user">
+<span class="avatar">АК</span>
+<div>
+<b>Александр К.</b>
+<span>Администратор</span>
+</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1">
+</circle>
+<circle cx="12" cy="12" r="1">
+</circle>
+<circle cx="19" cy="12" r="1">
+</circle>
+</svg>
+</div>
+</div>
+</aside>
+<main>
+<header class="topbar">
+<label class="mobile-menu" for="menu-toggle" aria-label="Открыть меню">
+<span>
+</span>
+<span>
+</span>
+<span>
+</span>
+</label>
+<div class="top-search">
+<label class="search">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="11" cy="11" r="7">
+</circle>
+<path d="m20 20-4-4">
+</path>
+</svg>
+<input placeholder="Быстрый поиск по системе" aria-label="Быстрый поиск по системе">
+</label>
+<kbd>⌘ K</kbd>
+</div>
+<div class="top-actions">
+<button class="icon-button" aria-label="Уведомления">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4">
+</path>
+</svg>
+<span class="notification">
+</span>
+</button>
+<span class="top-date">18 июня 2024</span>
+</div>
+</header>
+<div class="content">
+<div class="page-header">
+<div>
+<h1>Клиенты</h1>
+<p>1 248 клиентов в базе</p>
+</div>
+<button class="button button-primary">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>Новый клиент</button>
+</div>
+<section class="card ">
+<div class="toolbar">
+<label class="search">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="11" cy="11" r="7">
+</circle>
+<path d="m20 20-4-4">
+</path>
+</svg>
+<input placeholder="Имя, телефон или госномер" aria-label="Имя, телефон или госномер">
+</label>
+<div class="filter-group">
+<select class="select">
+<option>Все статусы</option>
+<option>В работе</option>
+<option>Завершённые</option>
+</select>
+<select class="select">
+<option>За всё время</option>
+<option>Сегодня</option>
+<option>Этот месяц</option>
+</select>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>
+</th>
+<th>Клиент</th>
+<th>Телефон</th>
+<th>Автомобиль</th>
+<th>История</th>
+<th>Последний визит</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<span class="avatar small">АМ</span>
+</td>
+<td>
+<div class="two-line">
+<b>Алексей Морозов</b>
+<span>Клиент с 2021 года</span>
+</div>
+</td>
+<td>+7 999 123-45-67</td>
+<td>BMW X3 · А777МР</td>
+<td>8 визитов</td>
+<td>18 июня 2024</td>
+<td>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1">
+</circle>
+<circle cx="12" cy="12" r="1">
+</circle>
+<circle cx="19" cy="12" r="1">
+</circle>
+</svg>
+</td>
+</tr>
+<tr>
+<td>
+<span class="avatar small">ЕВ</span>
+</td>
+<td>
+<div class="two-line">
+<b>Елена Волкова</b>
+<span>Клиент с 2023 года</span>
+</div>
+</td>
+<td>+7 916 842-10-04</td>
+<td>Kia Rio · К812РА</td>
+<td>3 визита</td>
+<td>18 июня 2024</td>
+<td>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1">
+</circle>
+<circle cx="12" cy="12" r="1">
+</circle>
+<circle cx="19" cy="12" r="1">
+</circle>
+</svg>
+</td>
+</tr>
+<tr>
+<td>
+<span class="avatar small">НП</span>
+</td>
+<td>
+<div class="two-line">
+<b>Николай Петров</b>
+<span>Клиент с 2020 года</span>
+</div>
+</td>
+<td>+7 903 336-71-82</td>
+<td>Skoda Kodiaq · Е330КК</td>
+<td>12 визитов</td>
+<td>17 июня 2024</td>
+<td>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1">
+</circle>
+<circle cx="12" cy="12" r="1">
+</circle>
+<circle cx="19" cy="12" r="1">
+</circle>
+</svg>
+</td>
+</tr>
+<tr>
+<td>
+<span class="avatar small">ИС</span>
+</td>
+<td>
+<div class="two-line">
+<b>Ирина Соколова</b>
+<span>Клиент с 2022 года</span>
+</div>
+</td>
+<td>+7 985 417-29-11</td>
+<td>Toyota Camry · М008АС</td>
+<td>6 визитов</td>
+<td>17 июня 2024</td>
+<td>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1">
+</circle>
+<circle cx="12" cy="12" r="1">
+</circle>
+<circle cx="19" cy="12" r="1">
+</circle>
+</svg>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pagination">
+<span>Показано 1–4 из 1 248</span>
+<div>
+<button class="button button-secondary">Назад</button>
+<button class="button button-secondary">Далее</button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<label class="overlay" for="menu-toggle" aria-label="Закрыть меню">
+</label>
+</div>
+</body>
+</html>
